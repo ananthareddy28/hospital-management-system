@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Hospital Management System{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2d6a4f;
+            --secondary-color: #40916c;
+            --accent-color: #52b788;
+            --light-bg: #f8f9fa;
+            --sidebar-bg: #d8f3dc;
+            --text-color: #1b4332;
+            --card-bg: #ffffff;
+            --border-color: #b7e4c7;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-bg);
+            color: var(--text-color);
+        }
+        
+        .navbar {
+            background-color: var(--primary-color);
+        }
+        
+        .navbar-brand, .nav-link {
+            color: white !important;
+        }
+        
+        .sidebar {
+            background-color: var(--sidebar-bg);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .sidebar a {
+            color: var(--text-color);
+            padding: 12px 15px;
+            border-radius: 8px;
+            display: block;
+            margin-bottom: 5px;
+            text-decoration: none;
+            transition: background-color 0.3s;
+        }
+        
+        .sidebar a:hover, .sidebar a.active {
+            background-color: var(--accent-color);
+            color: white;
+        }
+        
+        .sidebar a i {
+            margin-right: 10px;
+        }
+        
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .card-header {
+            background-color: var(--sidebar-bg);
+            color: var(--text-color);
+            font-weight: 600;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card h3 {
+            font-size: 2rem;
+            margin: 0;
+        }
+        
+        .stat-card p {
+            margin: 0;
+            opacity: 0.9;
+        }
+        
+        .table {
+            background-color: white;
+        }
+        
+        .table thead {
+            background-color: var(--sidebar-bg);
+        }
+        
+        .badge-pending {
+            background-color: #ffd43b;
+            color: #333;
+        }
+        
+        .badge-confirmed {
+            background-color: var(--accent-color);
+            color: white;
+        }
+        
+        .badge-completed {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .badge-cancelled {
+            background-color: #e63946;
+            color: white;
+        }
+        
+        .badge-paid {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .badge-unpaid {
+            background-color: #e63946;
+            color: white;
+        }
+        
+        .login-container {
+            max-width: 400px;
+            margin: 100px auto;
+            padding: 30px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .footer {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+            margin-top: 50px;
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    {% if user.is_authenticated %}
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{% url 'hospital:dashboard' %}">
+                <i class="fas fa-hospital"></i> HMS
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <span class="nav-link">Welcome, {{ user.username }}</span>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'logout' %}">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-2 sidebar">
+                {% block sidebar %}
+                <a href="{% url 'hospital:dashboard' %}" class="{% if request.path == '/dashboard/' %}active{% endif %}">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+                
+                {% if user.is_admin %}
+                <a href="/admin/patients/" class="{% if 'patients' in request.path %}active{% endif %}">
+                    <i class="fas fa-users"></i> Patients
+                </a>
+                <a href="/admin/appointments/" class="{% if 'admin/appointments' in request.path %}active{% endif %}">
+                    <i class="fas fa-calendar"></i> All Appointments
+                </a>
+                <a href="/admin/invoices/" class="{% if 'admin/invoices' in request.path %}active{% endif %}">
+                    <i class="fas fa-file-invoice"></i> All Invoices
+                </a>
+                {% endif %}
+                
+                {% if user.is_doctor %}
+                <a href="{% url 'hospital:doctor_appointments' %}" class="{% if 'doctor/appointments' in request.path %}active{% endif %}">
+                    <i class="fas fa-calendar"></i> My Appointments
+                </a>
+                {% endif %}
+                
+                {% if user.is_patient %}
+                <a href="{% url 'hospital:doctor_list' %}" class="{% if 'doctors' in request.path %}active{% endif %}">
+                    <i class="fas fa-user-md"></i> Doctors
+                </a>
+                <a href="{% url 'hospital:book_appointment' %}" class="{% if 'appointments/book' in request.path %}active{% endif %}">
+                    <i class="fas fa-calendar-plus"></i> Book Appointment
+                </a>
+                <a href="{% url 'hospital:patient_appointments' %}" class="{% if request.path == '/appointments/' %}active{% endif %}">
+                    <i class="fas fa-calendar"></i> My Appointments
+                </a>
+                <a href="{% url 'hospital:patient_prescriptions' %}" class="{% if 'prescriptions' in request.path %}active{% endif %}">
+                    <i class="fas fa-prescription"></i> Prescriptions
+                </a>
+                <a href="{% url 'hospital:patient_invoices' %}" class="{% if 'invoices' in request.path and 'admin' not in request.path %}active{% endif %}">
+                    <i class="fas fa-file-invoice"></i> My Invoices
+                </a>
+                {% endif %}
+                {% endblock %}
+            </div>
+            <div class="col-md-10">
+                {% if messages %}
+                    {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+                
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+    </div>
+    {% else %}
+    {% block login_content %}{% endblock %}
+    {% endif %}
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

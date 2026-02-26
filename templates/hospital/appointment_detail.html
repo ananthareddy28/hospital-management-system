@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}Appointment Details - HMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4">
+    <h2 class="mb-4"><i class="fas fa-calendar"></i> Appointment Details</h2>
+    
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Patient:</strong> {{ appointment.patient.user.get_full_name }}</p>
+                    <p><strong>Doctor:</strong> Dr. {{ appointment.doctor.user.get_full_name }}</p>
+                    <p><strong>Specialty:</strong> {{ appointment.doctor.specialty }}</p>
+                    <p><strong>Date:</strong> {{ appointment.appointment_date }}</p>
+                    <p><strong>Time:</strong> {{ appointment.appointment_time }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Status:</strong> <span class="badge badge-{{ appointment.status }}">{{ appointment.status }}</span></p>
+                    <p><strong>Reason:</strong> {{ appointment.reason }}</p>
+                    <p><strong>Notes:</strong> {{ appointment.notes|default:"N/A" }}</p>
+                    <p><strong>Created:</strong> {{ appointment.created_at }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    {% if appointment.prescription %}
+    <div class="card mt-4">
+        <div class="card-header">
+            <i class="fas fa-prescription"></i> Prescription
+        </div>
+        <div class="card-body">
+            <p><strong>Diagnosis:</strong> {{ appointment.prescription.diagnosis }}</p>
+            <p><strong>Symptoms:</strong> {{ appointment.prescription.symptoms|default:"N/A" }}</p>
+            <p><strong>Medicines:</strong> {{ appointment.prescription.medicines }}</p>
+            <p><strong>Dosage:</strong> {{ appointment.prescription.dosage }}</p>
+            <p><strong>Instructions:</strong> {{ appointment.prescription.instructions|default:"N/A" }}</p>
+            {% if appointment.prescription.follow_up_date %}
+            <p><strong>Follow-up Date:</strong> {{ appointment.prescription.follow_up_date }}</p>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+    
+    {% if appointment.invoice %}
+    <div class="card mt-4">
+        <div class="card-header">
+            <i class="fas fa-file-invoice"></i> Invoice
+        </div>
+        <div class="card-body">
+            <p><strong>Invoice #:</strong> {{ appointment.invoice.invoice_number }}</p>
+            <p><strong>Amount:</strong> ${{ appointment.invoice.amount }}</p>
+            <p><strong>Tax:</strong> ${{ appointment.invoice.tax }}</p>
+            <p><strong>Discount:</strong> ${{ appointment.invoice.discount }}</p>
+            <p><strong>Total:</strong> ${{ appointment.invoice.total_amount }}</p>
+            <p><strong>Status:</strong> <span class="badge badge-{{ appointment.invoice.status }}">{{ appointment.invoice.status }}</span></p>
+            <p><strong>Due Date:</strong> {{ appointment.invoice.due_date }}</p>
+        </div>
+    </div>
+    {% endif %}
+    
+    {% if user.is_doctor and appointment.status != 'completed' and appointment.status != 'cancelled' %}
+    <div class="mt-4">
+        <form method="post" action="{% url 'hospital:update_appointment_status' appointment.id %}">
+            {% csrf_token %}
+            <input type="hidden" name="status" value="completed">
+            <button type="submit" class="btn btn-success"><i class="fas fa-check"></i> Mark as Completed</button>
+        </form>
+    </div>
+    {% endif %}
+    
+    {% if user.is_doctor and not appointment.prescription and appointment.status == 'completed' %}
+    <div class="mt-4">
+        <a href="{% url 'hospital:create_prescription' appointment.id %}" class="btn btn-primary">
+            <i class="fas fa-prescription"></i> Create Prescription
+        </a>
+    </div>
+    {% endif %}
+    
+    <div class="mt-4">
+        <a href="{% url 'hospital:dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+</div>
+{% endblock %}

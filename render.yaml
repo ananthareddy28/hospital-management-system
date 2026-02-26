@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: hms-hospital-management
+    env: python
+    region: oregon
+    buildCommand: |
+      pip install -r requirements.txt
+      python manage.py migrate --noinput
+      python manage.py collectstatic --noinput
+    startCommand: gunicorn hms_project.wsgi:application
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.0"
+      - key: SECRET_KEY
+        value: "django-insecure-hms-hospital-management-system-key-2024"
+      - key: DEBUG
+        value: "0"
+      - key: ALLOWED_HOSTS
+        value: "hms-hospital-management.onrender.com"
+      - key: DATABASE_URL
+        value: postgres://postgres:postgres@localhost:5432/hms_db

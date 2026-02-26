@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Prescription - HMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4">
+    <h2 class="mb-4"><i class="fas fa-prescription"></i> Create Prescription</h2>
+    
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5>Appointment Details</h5>
+            <p><strong>Patient:</strong> {{ appointment.patient.user.get_full_name }}</p>
+            <p><strong>Date:</strong> {{ appointment.appointment_date }}</p>
+            <p><strong>Time:</strong> {{ appointment.appointment_time }}</p>
+            <p><strong>Reason:</strong> {{ appointment.reason }}</p>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="diagnosis" class="form-label">Diagnosis *</label>
+                    <textarea class="form-control" id="diagnosis" name="diagnosis" rows="2" required></textarea>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="symptoms" class="form-label">Symptoms</label>
+                    <textarea class="form-control" id="symptoms" name="symptoms" rows="2"></textarea>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="medicines" class="form-label">Medicines *</label>
+                    <textarea class="form-control" id="medicines" name="medicines" rows="3" required placeholder="List all medicines prescribed"></textarea>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="dosage" class="form-label">Dosage *</label>
+                    <textarea class="form-control" id="dosage" name="dosage" rows="2" required placeholder="e.g., 1 tablet twice daily after meals"></textarea>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="instructions" class="form-label">Additional Instructions</label>
+                    <textarea class="form-control" id="instructions" name="instructions" rows="2"></textarea>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="follow_up_date" class="form-label">Follow-up Date</label>
+                    <input type="date" class="form-control" id="follow_up_date" name="follow_up_date">
+                </div>
+                
+                <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Prescription</button>
+                <a href="{% url 'hospital:appointment_detail' appointment.id %}" class="btn btn-secondary">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
